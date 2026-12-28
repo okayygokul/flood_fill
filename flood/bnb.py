@@ -1,3 +1,4 @@
+import time
 from collections import deque
 
 from flood.engine import apply_move, copy_state, is_solved, legal_moves
@@ -60,3 +61,39 @@ def lower_bound(board, state):
         return 0
     active.sort(reverse=True)
     return max(f + idx for idx, f in enumerate(active))
+
+
+def state_key(state):
+    return bytes(state.flooded)
+
+
+class Node:
+    __slots__ = ("state", "g", "trail")
+
+    def __init__(self, state, g, trail):
+        self.state = state
+        self.g = g
+        self.trail = trail
+
+
+def extend_trail(trail, moves):
+    for colour in moves:
+        trail = (trail, colour)
+    return trail
+
+
+def rebuild_path(trail):
+    moves = []
+    while trail is not None:
+        trail, colour = trail
+        moves.append(colour)
+    moves.reverse()
+    return moves
+
+
+def limit_reached(nodes, node_limit, start, time_limit_s):
+    if nodes >= node_limit:
+        return True
+    if time_limit_s is not None and time.perf_counter() - start >= time_limit_s:
+        return True
+    return False
